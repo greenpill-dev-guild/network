@@ -51,3 +51,14 @@ test('the review adapter keeps the repository review lenses', () => {
   assert.match(adapter, /Human-Judge/);
   assert.match(adapter, /privacy boundary/i);
 });
+
+test('the adapter and ship skill keep readiness, commit and publication separate', () => {
+  const adapter = readFileSync(adapterPath, 'utf8');
+  const ship = readFileSync(resolve(skillsDir, 'ship/SKILL.md'), 'utf8');
+  assert.match(adapter, /readiness check is read-only/i);
+  assert.match(adapter, /commit request stops at a verified local commit/i);
+  assert.match(ship, /^\| Readiness question.*Checks only\..*unchanged\./m);
+  assert.match(ship, /^\| Commit \|.*local commit and stop\./m);
+  assert.match(ship, /^\| Push \|.*verify the remote head and stop\./m);
+  assert.match(ship, /Merges, auto-merge,.*each need their own authorization/);
+});
