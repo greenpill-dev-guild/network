@@ -4,11 +4,13 @@ The kit skills (review, debug, plan, ship, research) read their own section here
 
 ## checks
 
+A review, planning question or readiness check is read-only. A commit request stops at a verified local commit. Use these procedures only for authorized stages. Tracker updates, publication, merges and deployments each need their own authority. Keep read-only checks non-mutating.
+
 ### Guide
 `.claude/context/validation-pipeline.md` owns the Review Readiness Gate and the surface-by-surface checks. `AGENTS.md` § Commands and § Rules And Their Enforcers summarize them.
 
 ### Base
-The live PR base when one exists, otherwise `origin/main`. Fetch it before computing the change set. `main` is both the integration branch and the production website: there is no `develop`.
+The live PR base when one exists, otherwise `origin/main`. Fetch it before publication. Use read-only queries or available refs for checks only. `main` is both the integration branch and the production website: there is no `develop`.
 
 ### Command rules
 - Run everything from the repository root through the package scripts in `package.json` (`bun run <script>`). Focused test files run with `bun test scripts/<name>.test.ts` after `bun run build:packages` when they import a workspace package; the `test:*` scripts do that for you.
@@ -221,7 +223,7 @@ A new public payload field, a migration, a Directus permission change, or a chan
 `AGENTS.md` § Linear And Plan Hubs: one parent Linear issue per scoped hub, labeled `source:plans`; child issues only for lanes actionable when implementation starts.
 
 ### Closeout
-Every unchecked item, partly met eval check and open follow-up gets a Linear issue before a hub is archived; then move the hub to `.plans/archive/` and run `bun run plans:validate`.
+Before archiving, verify that every unchecked item, partly met eval check and open follow-up has a Linear issue. File missing issues only with authorization. Otherwise report the gap and hold the archive. When authorized, move the hub intact to `.plans/archive/` and run `bun run plans:validate`.
 
 ### Lifecycle
 Review active hubs monthly; notes go in the hub's `handoffs/`; `.plans/audits/**` and `reports/**` are immutable.
@@ -259,7 +261,7 @@ none locally; CI is the gate.
 `.agents/merge-policy.json`: merge commits only. Routine auto-merges on green; sensitive and critical merge by hand with `gh pr merge --merge --match-head-commit <reviewed-sha>` once their review is addressed. A change to `release.agentImagePaths` merges only after afo's go, since the merge deploys `network-agent`.
 
 ### After merge
-Check the Pages deploy and the Fly `production` deployment for the merge commit, the live page and `https://agent.greenpill.network/ready`; close the Linear issue with a closeout comment.
+Check the Pages deploy and the Fly `production` deployment for the merge commit, the live page and `https://agent.greenpill.network/ready`. Close the Linear issue with a closeout comment only when authorized.
 
 ### Report line
 The PR URL with its state, and the Pages deploy result for website changes.
