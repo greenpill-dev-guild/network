@@ -1,7 +1,7 @@
 name: Trigger Website Rebuild
 
 # GitHub runs scheduled and repository_dispatch workflows from the default
-# branch, which is `develop`. The public website builds from `main` only, and
+# branch, whichever that is. The public website builds from `main` only, and
 # the `github-pages` environment accepts deployments from `main` only. So this
 # workflow does one thing: it starts the Pages workflow on `main`.
 

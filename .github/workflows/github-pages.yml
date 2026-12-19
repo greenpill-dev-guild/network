@@ -14,8 +14,8 @@ on:
       - "scripts/**"
   # The hourly rebuild and the Directus-triggered rebuild start this workflow
   # on `main` through pages-rebuild-trigger.yml. GitHub runs scheduled and
-  # repository_dispatch workflows from the default branch, `develop`, and the
-  # public website builds from `main` only.
+  # repository_dispatch workflows from the default branch, whichever that is,
+  # and the public website builds from `main` only.
   workflow_dispatch:
 
 permissions:
