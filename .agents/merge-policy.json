@@ -3,6 +3,7 @@
   "mergeMethod": "merge",
   "autoMerge": true,
   "deleteBranchOnMerge": true,
+  "integrationBranch": "develop",
   "adminBypass": "pull_request",
   "requiredChecks": [
     "PR checks",
@@ -12,8 +13,10 @@
     "Database proofs"
   ],
   "release": {
-    "about": "A merge into main is a production deploy: GitHub Pages rebuilds the website (path-filtered push trigger plus an hourly rebuild), and the Fly.io GitHub app deploys network-agent from every push to main, whatever the merge touched (packages/agent/fly.toml, blue-green). afo accepted live-from-main for the static website on 21 Nov 2026 and wants his approval at Fly deploys. Since the agent deploy happens at merge, a pull request that changes any path in agentImagePaths (what packages/agent/Dockerfile builds the image from, plus the files packages/agent/fly.toml ships with [[files]]) waits for his go in the session before an agent merges it, whatever its tier. afo decided this on 21 Nov 2026 (\"Keep the interim rule\"), choosing it over merging agent-image changes on proof and over switching off the Fly auto-deploy, which stays on: this go is the agent's production promotion. He also keeps the manual Fly deploy of network-admin, migrations applied to the production database with db:migrate (recorded in audit.agent_schema_migrations), and Directus permission syncs against production. Agents never run those; .agents/policy.json makes the shared guards ask first on afo's machine, and cloud agents hold no production credentials. The kit's merge-policy schema has no field for a gate by environment or by path outside the tiers, so dev merge-settings does not apply this entry.",
+    "about": "develop is the integration branch: pull requests target it and merge there by tier, and a merge into develop deploys nothing. afo decided on 18 Dec 2026 that a merge into main waits for him, which replaces live-from-main of 21 Nov 2026 for the website: he releases by promoting develop into main, and an agent merges into main only when he asks for that release. The hold on agentImagePaths below stays as written until afo has confirmed in Fly that network-agent deploys from main only. A merge into main is a production deploy: GitHub Pages rebuilds the website (path-filtered push trigger plus an hourly rebuild), and the Fly.io GitHub app deploys network-agent from every push to main, whatever the merge touched (packages/agent/fly.toml, blue-green). afo accepted live-from-main for the static website on 21 Nov 2026 and wants his approval at Fly deploys. Since the agent deploy happens at merge, a pull request that changes any path in agentImagePaths (what packages/agent/Dockerfile builds the image from, plus the files packages/agent/fly.toml ships with [[files]]) waits for his go in the session before an agent merges it, whatever its tier. afo decided this on 21 Nov 2026 (\"Keep the interim rule\"), choosing it over merging agent-image changes on proof and over switching off the Fly auto-deploy, which stays on: this go is the agent's production promotion. He also keeps the manual Fly deploy of network-admin, migrations applied to the production database with db:migrate (recorded in audit.agent_schema_migrations), and Directus permission syncs against production. Agents never run those; .agents/policy.json makes the shared guards ask first on afo's machine, and cloud agents hold no production credentials. The kit's merge-policy schema has no field for a gate by environment or by path outside the tiers, so dev merge-settings does not apply this entry.",
+    "requiredChecks": ["PR checks", "Em dashes in website copy", "audit / Supply-chain guardrails"],
     "approvalAt": [
+      "main",
       "merges that change agentImagePaths (Fly auto-deploys network-agent)",
       "fly deploy of network-admin",
       "production db:migrate",

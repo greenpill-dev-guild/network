@@ -75,6 +75,8 @@ Each rule names what enforces it. "Review only" means nothing fails automaticall
 
 ## Merge Tiers
 
+`develop` is the integration branch: pull requests target it and merge there by tier, and a merge into `develop` deploys nothing. `main` is production. afo releases by promoting `develop` into `main`, and an agent merges into `main` only when he asks for that release (his decision of 18 Dec 2026, which replaces live-from-main of 21 Nov).
+
 A merge into `main` is a production deploy twice over:
 
 - GitHub Pages rebuilds the public website from every merge that touches `packages/website`, `packages/shared`, `packages/agent`, `scripts`, `package.json`, `bun.lock`, `tsconfig*.json` or `.github/workflows/github-pages.yml`, and from the hourly scheduled rebuild for everything else. It is live within minutes; the rollback is a revert.

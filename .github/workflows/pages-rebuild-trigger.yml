@@ -1,0 +1,32 @@
+name: Trigger Website Rebuild
+
+# GitHub runs scheduled and repository_dispatch workflows from the default
+# branch, which is `develop`. The public website builds from `main` only, and
+# the `github-pages` environment accepts deployments from `main` only. So this
+# workflow does one thing: it starts the Pages workflow on `main`.
+
+on:
+  # Rebuild on a schedule so approved Directus edits reach the public site
+  # without a code push. Stewards publish in Directus; this picks it up.
+  schedule:
+    - cron: "0 * * * *"
+  # Lets a Directus flow (or an operator) trigger an immediate rebuild:
+  # gh api repos/:owner/:repo/dispatches -f event_type=operational-content-updated
+  repository_dispatch:
+    types: [operational-content-updated]
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # A workflow_dispatch started with the workflow's own token does create a
+      # run, unlike the other events that token starts.
+      - name: Start the Pages workflow on main
+        run: gh workflow run github-pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

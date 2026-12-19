@@ -10,7 +10,7 @@ name: Agents Doctor
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, develop]
     paths:
       - "AGENTS.md"
       - "CLAUDE.md"
