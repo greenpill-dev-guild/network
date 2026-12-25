@@ -92,7 +92,7 @@ Every pull request names its tier and that proof in its Verification section. Th
 
 ## Skills
 
-Repository skills are in `.agents/skills` (`.claude/skills` links to it). `greenpill-ui` is this repository's UI skill. The shared `review`, `debug`, `plan`, `ship` and `research` skills come from the dev-surfaces kit and read `.agents/adapter.md` for this repository's commands, tiers and review lenses.
+Repository skills are in `.agents/skills` (`.claude/skills` links to it). `greenpill-ui` is this repository's UI skill. The shared `review`, `debug`, `plan`, `ship-change` and `research` skills come from the dev-surfaces kit and read `.agents/adapter.md` for this repository's commands, tiers and review lenses.
 
 ## Linear And Plan Hubs
 
