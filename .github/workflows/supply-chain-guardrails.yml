@@ -10,7 +10,7 @@ name: Supply Chain Guardrails
 on:
   pull_request:
   push:
-    branches: [main, release/2.0]
+    branches: [main, develop, release/2.0]
     paths:
       - "package.json"
       - "**/package.json"

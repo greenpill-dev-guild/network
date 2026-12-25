@@ -10,7 +10,7 @@ A review, planning question or readiness check is read-only. A commit request st
 `.claude/context/validation-pipeline.md` owns the Review Readiness Gate and the surface-by-surface checks. `AGENTS.md` § Commands and § Rules And Their Enforcers summarize them.
 
 ### Base
-The live PR base when one exists, otherwise `origin/main`. Fetch it before publication. Use read-only queries or available refs for checks only. `main` is both the integration branch and the production website: there is no `develop`.
+The live PR base when one exists, otherwise `origin/develop`. Fetch it before publication. Use read-only queries or available refs for checks only. `develop` is the integration branch. `main` is production: afo releases by promoting `develop` into it.
 
 ### Command rules
 - Run everything from the repository root through the package scripts in `package.json` (`bun run <script>`). Focused test files run with `bun test scripts/<name>.test.ts` after `bun run build:packages` when they import a workspace package; the `test:*` scripts do that for you.
@@ -30,7 +30,7 @@ none. Choose tiers by hand from **Tiers**, then add every row of **Conditional c
 | push | ready-for-CI gate on the committed tree before a push | `bun run typecheck && bun run lint && bun run plans:validate`; `bun run test`, the build and the size budget run in CI `PR checks` |
 | readiness | explicit production-readiness review; non-mutating full local gate | **Guide** § Review Readiness Gate: `bun run typecheck`, `bun run plans:validate`, `bun run build`, plus every conditional check, each fresh |
 | full | explicit full local gate | the readiness tier plus `bun run lint`, `bun run test` (after the build) and `bun --bun run --cwd packages/website check` |
-| release | release gate | none: a merge into `main` deploys the website (GitHub Pages) and `network-agent` (Fly GitHub app); a change to `release.agentImagePaths` waits for afo's go before merging; the `network-admin` deploy, production migrations and Directus syncs are his manual steps |
+| release | release gate | none: promoting `develop` into `main` is afo's step, and that merge deploys the website (GitHub Pages) and `network-agent` (Fly GitHub app); a change to `release.agentImagePaths` waits for afo's go before merging; the `network-admin` deploy, production migrations and Directus syncs are his manual steps |
 
 ### Conditional checks
 **Guide** § Review Readiness Gate lists them by surface. In short:
@@ -240,7 +240,7 @@ none.
 none; branches are named `<agent>/<slug>` (for example `claude/trust-kit`).
 
 ### Protected branches
-`main` (ruleset "Protect main": pull requests only, required checks).
+`main` and `develop` (ruleset "Protect main" on both: pull requests only, required checks, code scanning; `dev merge-settings` adds one ruleset for each branch).
 
 ### PR issue line
 Link the Linear issue when one exists (`Closes PRD-NNN` or `Linear: PRD-NNN`); work without an issue needs none.
@@ -258,10 +258,10 @@ none locally; CI is the gate.
 `.github/pull_request_template.md` (Why, Measured, Verification, Not verified). Verification names the merge tier from `.agents/merge-policy.json` and the proof that tier needs.
 
 ### Merge
-`.agents/merge-policy.json`: merge commits only. Routine auto-merges on green; sensitive and critical merge by hand with `gh pr merge --merge --match-head-commit <reviewed-sha>` once their review is addressed. A change to `release.agentImagePaths` merges only after afo's go, since the merge deploys `network-agent`.
+`.agents/merge-policy.json`: merge commits only. Routine auto-merges on green; sensitive and critical merge by hand with `gh pr merge --merge --match-head-commit <reviewed-sha>` once their review is addressed. These merges are into `develop`. A change to `release.agentImagePaths` still merges only after afo's go, until he has confirmed that `network-agent` deploys from `main` only. A merge into `main` is the production release and happens only when afo asks for it.
 
 ### After merge
-Check the Pages deploy and the Fly `production` deployment for the merge commit, the live page and `https://agent.greenpill.network/ready`. Close the Linear issue with a closeout comment only when authorized.
+A merge into `develop` deploys nothing. After afo promotes `develop` into `main`, check the Pages deploy and the Fly `production` deployment for the merge commit, the live page and `https://agent.greenpill.network/ready`. Close the Linear issue with a closeout comment only when authorized.
 
 ### Report line
 The PR URL with its state, and the Pages deploy result for website changes.

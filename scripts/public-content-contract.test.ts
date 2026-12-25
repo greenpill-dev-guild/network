@@ -1256,7 +1256,11 @@ test('scheduled Pages builds refresh the podcast snapshot without blocking the p
   const workflow = await readFile(join(rootDir, '.github/workflows/github-pages.yml'), 'utf8');
   const refreshStep = workflow.match(/- name: Refresh podcast feed snapshot\n([\s\S]*?)\n\n/)?.[1] ?? '';
 
-  assert.match(workflow, /schedule:/);
+  // The schedule lives in the trigger workflow, which starts the Pages workflow on main.
+  const trigger = await readFile(join(rootDir, '.github/workflows/pages-rebuild-trigger.yml'), 'utf8');
+  assert.match(trigger, /schedule:/);
+  assert.match(trigger, /gh workflow run github-pages\.yml .*--ref main/);
+  assert.match(workflow, /workflow_dispatch:/);
   assert.match(refreshStep, /continue-on-error: true/);
   assert.match(refreshStep, /run: bun --no-env-file scripts\/podcast-feed-snapshot\.ts/);
   assert.equal(
