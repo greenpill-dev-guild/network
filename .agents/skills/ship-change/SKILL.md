@@ -1,5 +1,5 @@
 ---
-name: ship
+name: ship-change
 description: Check readiness, verify a local commit, push changes or prepare a pull request. Use for explicit commit, publication, readiness, dry-run or release requests. Stop at the requested stage.
 ---
 

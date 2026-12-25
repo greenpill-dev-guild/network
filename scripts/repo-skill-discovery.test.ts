@@ -8,7 +8,9 @@ const skillsDir = resolve(rootDir, '.agents/skills');
 const claudeSkillsLink = resolve(rootDir, '.claude/skills');
 const adapterPath = resolve(rootDir, '.agents/adapter.md');
 
-const KIT_SKILLS = ['review', 'debug', 'plan', 'ship', 'research'];
+const KIT_SKILLS = ['review', 'debug', 'plan', 'ship-change', 'research'];
+// A kit skill reads the adapter section of its own name, except ship-change, which reads ## ship.
+const sectionOf = (name: string) => (name === 'ship-change' ? 'ship' : name);
 
 function skillNames() {
   return readdirSync(skillsDir, { withFileTypes: true })
@@ -35,7 +37,7 @@ test('every skill folder holds a SKILL.md whose name matches the folder', () => 
 
 test('the kit skills read the repository adapter, which has a section for each', () => {
   const adapter = readFileSync(adapterPath, 'utf8');
-  for (const section of ['checks', ...KIT_SKILLS]) {
+  for (const section of ['checks', ...KIT_SKILLS.map(sectionOf)]) {
     assert.match(adapter, new RegExp(`^## ${section}\\s*$`, 'm'), `.agents/adapter.md lacks ## ${section}`);
   }
   for (const name of KIT_SKILLS) {
@@ -54,7 +56,7 @@ test('the review adapter keeps the repository review lenses', () => {
 
 test('the adapter and ship skill keep readiness, commit and publication separate', () => {
   const adapter = readFileSync(adapterPath, 'utf8');
-  const ship = readFileSync(resolve(skillsDir, 'ship/SKILL.md'), 'utf8');
+  const ship = readFileSync(resolve(skillsDir, 'ship-change/SKILL.md'), 'utf8');
   assert.match(adapter, /readiness check is read-only/i);
   assert.match(adapter, /commit request stops at a verified local commit/i);
   assert.match(ship, /^\| Readiness question.*Checks only\..*unchanged\./m);

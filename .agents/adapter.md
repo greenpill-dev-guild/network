@@ -1,6 +1,6 @@
 # Repository adapter: Greenpill Network
 
-The kit skills (review, debug, plan, ship, research) read their own section here plus `## checks`. Field names follow the kit's `adapters/TEMPLATE.md`. Where a field points to a repository file, that file owns the rule: follow it when it and this summary differ.
+The kit skills (review, debug, plan, ship-change, research) read their own section here (`## ship` for ship-change) plus `## checks`. Field names follow the kit's `adapters/TEMPLATE.md`. Where a field points to a repository file, that file owns the rule: follow it when it and this summary differ.
 
 ## checks
 
